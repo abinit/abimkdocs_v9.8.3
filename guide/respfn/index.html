@@ -1,0 +1,4736 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Abinit documentation">
+      
+      
+      
+        <meta name="author" content="The Abinit group">
+      
+      
+        <link rel="canonical" href="https://docs.abinit.org/guide/respfn/">
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <meta name="generator" content="mkdocs-1.1.2, mkdocs-material-7.0.6">
+    
+    
+      
+        <title>Respfn - abinit</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.2c0c5eaf.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.7fa14f5b.min.css">
+        
+          
+          
+          <meta name="theme-color" content="#ff6e42">
+        
+      
+    
+    
+    
+
+    <!-- 
+    IMPORTANT: Don't use boostrap in particular boostrap.css since it comes into conflict with mkdocs-material theme.
+    Prefer low-level tools based on Jquery or JS library such as Tippyjs to get the work done.
+    -->
+
+    <!-- Jquery from Google CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Load Jquery UI -->
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
+    <!-- Handle jQuery plugin naming conflict between jQuery UI and Bootstrap
+    https://stackoverflow.com/questions/13731400/jqueryui-tooltips-are-competing-with-twitter-bootstrap
+    <script>
+      $.widget.bridge('uibutton', $.ui.button);
+      $.widget.bridge('uitooltip', $.ui.tooltip);
+    </script>
+    -->
+
+    <!-- jQuery Modal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
+
+    <!-- Tippyjs for popovers https://atomiks.github.io/tippyjs/ -->
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+
+    <!-- font-awesome -->
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+
+    <!--Pace support. http://github.hubspot.com/pace/ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/pace.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/themes/white/pace-theme-big-counter.min.css" />
+
+    <script>
+        paceOptions = {
+            ajax: true,      // disabled
+            document: true,  // activated
+            eventLag: false  // disabled
+            //target: 'article'
+            //elements: {selectors: ['.my-page']}
+        };
+    </script>
+
+    <!-- MathJax support
+    <script type="text/javascript" async 
+        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-MML-AM_CHTML">
+    </script> 
+    -->
+
+    <!-- This version is compatible with plotly. -->
+    <script type="text/javascript" async 
+        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_SVG">
+    </script> 
+
+    <!-- Configure MathJax to produce automatic equation numbers http://docs.mathjax.org/en/latest/tex.html -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        //jax: ["input/TeX","output/HTML-CSS"],
+        //tex2jax: {inlineMath: [['$','$']]},
+        //displayAlign: "center",
+        TeX: {
+            equationNumbers: { autoNumber: "AMS" },
+            extensions: ["AMSmath.js", "boldsymbol.js"],
+            Macros: {
+                "*": "{\\dagger}",
+                "ra": "{\\rangle}",
+                "la": "{\\langle}",
+                // Workaround for bm package. See https://github.com/mathjax/MathJax/issues/1219
+                bm: ["{\\boldsymbol #1}",1],
+                // Mathcal symbols
+                mcL: "{\\mathcal{L}}",
+                mcG: "{\\mathcal{G}}",
+                mcR: "{\\mathcal{R}}",
+                mcS: "{\\mathcal{S}}",
+                mcC: "{\\mathcal{C}}",
+                mcO: "{\\mathcal{O}}",
+                // Acronyms
+                KS: "{\\text{KS}}",
+                eph: "{\\text{e-ph}}",
+                ee: "{\\text{e-e}}",
+                phph: "{\\text{ph-ph}}",
+                FM: "{\\text{FM}}",
+                DW: "{\\text{DW}}",
+                QP: "{\\text{QP}}",
+                BZ: "{\\text{BZ}}",
+                sign: "{\\text{sign}}",
+                xc: "{\\text{xc}}",
+                tchi: "{\\tilde\\chi}",
+                // Symbols commonly used (k-points, eigenvalues ...)
+                rr: "{\\bf r}",
+                RR: "{\\bf R}",
+                tt: "{\\bf t}",
+                GG: "{\\bf G}",
+                kk: "{\\bf k}",
+                qq: "{\\bf q}",
+                kq: "{\\kk + \\qq}",
+                qG: "{\\bf q + G}",
+                kG: "{\\bf k + G}",
+                kmq: "{\\kk - \\qq}",
+                kpq: "{\\kk + \\qq}",
+                kpG: "{\\kk + \\GG}",
+                qpG: "{\\qq + \\GG}",
+                nk: "{n \\kk}",
+                mk: "{, \\kk}",
+                nks: "{n \\kk\\sigma}",
+                mks: "{m \\kk\\sigma}",
+                enk: "{\\varepsilon_\\nk}",
+                emkq: "{\\varepsilon_{m\\kk+\\qq}}",
+                qnu: "{\\qq \\nu}",
+                wqnu: "{\\omega_{\\qnu}}",
+                vnk: "{\\mathbf{v}_{n\\kk}}",
+                vmkq: "{\\mathbf{v}_{m\\kk+\\qq}}",
+                vnka: "{\\mathrm{v}_{n\\kk,\\alpha}}",
+                vnkb: "{\\mathrm{v}_{n\\kk,\\beta}}",
+                ef: "{\\varepsilon_F}",
+                // EPH quantities
+                gkkp: "{g_{mn\\nu}(\\kk,\\qq)}",
+                gkq: "{g_{mn\\nu}(\\kk,\\qq)}",
+                //\newcommand{\gkkpL}{g_{mn\nu}^\Lc(\kb,\qb)}
+                // Many-body theory
+                Go: "{G_0}",
+                Wo: "{W_0}",
+                Ueff: "{U_{\\text{eff}}}",
+                // Greek symbols + tilde version
+                ee: "{\\epsilon}",
+                tee: "{\\tilde{\\epsilon}}",
+                ww: "{\\omega}",
+                tww: "{\\tilde\\omega}",
+                dd: "{\\,\\text{d}}",
+                vxc: "{v_\\xc}",
+                // symrel
+                Ri: "{\\mcR^{-1}}",
+                Rit: "{\\mcR^{-1\\tau}}",
+                // symrec
+                Si: "{\\mcS^{-1}}}",
+                Sit: "{\\Si^\\tau}}",
+                // partial and functional derivative.
+                PDER: ["{\\dfrac{\\partial #1}{\\partial #2}}", 2],
+                FDER: ["{\\dfrac{\\delta #1}{\\delta #2}}", 2],
+                // PAW
+                tPsi: "{\\tilde\\Psi}",
+                tpsi: "{\\tilde\\psi}",
+                tPhi: "{\\tilde\\Phi}",
+                tphi: "{\\tilde\\phi}",
+                tprj: "{\\tilde p}"
+            }
+          }
+      });
+    </script>
+
+    
+
+    
+
+    <!-- Load fonts used for input variables -->
+    <link href="https://fonts.googleapis.com/css?family=Inconsolata" rel="stylesheet">
+
+    
+      
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,400i,700%7CRoboto+Mono&display=fallback">
+        <style>:root{--md-text-font-family:"Roboto";--md-code-font-family:"Roboto Mono"}</style>
+      
+    
+    
+    
+      <link rel="stylesheet" href="../../css/extra.css">
+    
+      <link rel="stylesheet" href="../../css/gallery.css">
+    
+      <link rel="stylesheet" href="../../css/my_codehilite.css">
+    
+    
+      
+        
+<script>window.ga=window.ga||function(){(ga.q=ga.q||[]).push(arguments)},ga.l=+new Date,ga("create","UA-116681470-1","docs.abinit.org"),ga("set","anonymizeIp",!0),ga("send","pageview"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){var e;this.value&&(e=document.location.pathname,ga("send","pageview",e+"?q="+this.value))}),"undefined"!=typeof location$&&location$.subscribe(function(e){ga("send","pageview",e.pathname)})})</script>
+<script async src="https://www.google-analytics.com/analytics.js"></script>
+      
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="" data-md-color-primary="deep-orange" data-md-color-accent="deep-orange">
+      
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-dfpt-respfn-code" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="abinit" class="md-header__button md-logo" aria-label="abinit" data-md-component="logo">
+      
+  <img src="../../images/logo-abinit-2015.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            abinit
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Respfn
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="md-header__options">
+      
+    </div>
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"/></svg>
+      </label>
+      
+<div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" data-md-state="active" required>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12z"/></svg>
+      </label>
+      <button type="reset" class="md-search__icon md-icon" aria-label="Clear" tabindex="-1">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+      </button>
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        
+<a href="https://github.com/abinit/abinit/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M439.55 236.05L244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    github-abinit
+  </div>
+</a>
+      </div>
+    
+  </nav>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-tabs__inner md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+    
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link md-tabs__link--active">
+        User Guides
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../topics/features/" class="md-tabs__link">
+        Topics
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../variables/" class="md-tabs__link">
+        Variables
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../tutorial/" class="md-tabs__link">
+        Tutorials
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../faq/configuration_and_compilation/" class="md-tabs__link">
+        FAQ
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../theory/geometry/" class="md-tabs__link">
+        Theory
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../developers/git_and_gitlab/" class="md-tabs__link">
+        Developers
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../about/release-notes/" class="md-tabs__link">
+        About
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="abinit" class="md-nav__button md-logo" aria-label="abinit" data-md-component="logo">
+      
+  <img src="../../images/logo-abinit-2015.png" alt="logo">
+
+    </a>
+    abinit
+  </label>
+  
+    <div class="md-nav__source">
+      
+<a href="https://github.com/abinit/abinit/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M439.55 236.05L244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    github-abinit
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+  
+  
+    
+  
+  
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_1" type="checkbox" id="__nav_1" checked>
+      
+      <label class="md-nav__link" for="__nav_1">
+        User Guides
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="User Guides" data-md-level="1">
+        <label class="md-nav__title" for="__nav_1">
+          <span class="md-nav__icon md-icon"></span>
+          User Guides
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        NewUser
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../abinit/" class="md-nav__link">
+        Abinit
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aim/" class="md-nav__link">
+        Aim
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../anaddb/" class="md-nav__link">
+        Anaddb
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atdep/" class="md-nav__link">
+        aTDEP
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cut3d/" class="md-nav__link">
+        Cut3d
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fold2bloch/" class="md-nav__link">
+        Fold2Bloch
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mrgddb/" class="md-nav__link">
+        Mrgddb
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mrgscr/" class="md-nav__link">
+        Mrgscr
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multibinit/" class="md-nav__link">
+        Multibinit
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../optic/" class="md-nav__link">
+        Optic
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" data-md-toggle="toc" type="checkbox" id="__toc">
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          Respfn
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        Respfn
+      </a>
+      
+        
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0-introducing-the-computation-of-responses" class="md-nav__link">
+    0 Introducing the computation of responses
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-description-of-perturbations" class="md-nav__link">
+    1 Description of perturbations
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-filenames-and-input-of-ground-state-wavefunctions" class="md-nav__link">
+    2 Filenames and input of ground-state wavefunctions
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-use-of-symmetries" class="md-nav__link">
+    3 The use of symmetries
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-organisation-of-response-function-computations" class="md-nav__link">
+    4 Organisation of response-function computations
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-list-of-relevant-input-variables" class="md-nav__link">
+    5 List of relevant input variables
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-the-different-output-files" class="md-nav__link">
+    6 The different output files
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-numerical-quality-of-the-calculations" class="md-nav__link">
+    7 Numerical quality of the calculations
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spacegroup/" class="md-nav__link">
+        Spacegroup
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_1_14" type="checkbox" id="__nav_1_14" >
+      
+      <label class="md-nav__link" for="__nav_1_14">
+        Installation
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Installation" data-md-level="2">
+        <label class="md-nav__title" for="__nav_1_14">
+          <span class="md-nav__icon md-icon"></span>
+          Installation
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        HowTo
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL_MacOS/" class="md-nav__link">
+        MacOS
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL_Ubuntu/" class="md-nav__link">
+        Ubuntu
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL_CentOS/" class="md-nav__link">
+        CentOS
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL_EasyBuild/" class="md-nav__link">
+        EasyBuild
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL_gpu/" class="md-nav__link">
+        GPUs
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_2" type="checkbox" id="__nav_2" >
+      
+      <label class="md-nav__link" for="__nav_2">
+        Topics
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Topics" data-md-level="1">
+        <label class="md-nav__title" for="__nav_2">
+          <span class="md-nav__icon md-icon"></span>
+          Topics
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/features/" class="md-nav__link">
+        Features
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/" class="md-nav__link">
+        Topic List
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Abipy/" class="md-nav__link">
+        Abipy
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/APPA/" class="md-nav__link">
+        APPA
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Artificial/" class="md-nav__link">
+        Artificial
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/AtomManipulator/" class="md-nav__link">
+        AtomManipulator
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/aTDEP/" class="md-nav__link">
+        aTDEP
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/AtomTypes/" class="md-nav__link">
+        AtomTypes
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Bader/" class="md-nav__link">
+        Bader
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Band2eps/" class="md-nav__link">
+        Band2eps
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Berry/" class="md-nav__link">
+        Berry
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/BandOcc/" class="md-nav__link">
+        BandOcc
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/BSE/" class="md-nav__link">
+        BSE
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/BoundingProcess/" class="md-nav__link">
+        BoundingProcess
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/ConstrainedDFT/" class="md-nav__link">
+        ConstrainedDFT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/ConstrainedPol/" class="md-nav__link">
+        ConstrainedPol
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Control/" class="md-nav__link">
+        Control
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Coulomb/" class="md-nav__link">
+        Coulomb
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/CrossingBarriers/" class="md-nav__link">
+        CrossingBarriers
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/CRPA/" class="md-nav__link">
+        CRPA
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/crystal/" class="md-nav__link">
+        Crystal
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/DFT%2BU/" class="md-nav__link">
+        DFT+U
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/DeltaSCF/" class="md-nav__link">
+        DeltaSCF
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/DensityPotential/" class="md-nav__link">
+        DensityPotential
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Dev/" class="md-nav__link">
+        Dev
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/DFPT/" class="md-nav__link">
+        DFPT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/DMFT/" class="md-nav__link">
+        DMFT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/DynamicsMultibinit/" class="md-nav__link">
+        DynamicsMultibinit
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/EffectiveMass/" class="md-nav__link">
+        EffectiveMass
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/EFG/" class="md-nav__link">
+        EFG
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Elastic/" class="md-nav__link">
+        Elastic
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/ElPhonInt/" class="md-nav__link">
+        ElPhonInt
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/ElPhonTransport/" class="md-nav__link">
+        ElPhonTransport
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/ElecDOS/" class="md-nav__link">
+        ElecDOS
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/ElecBandStructure/" class="md-nav__link">
+        ElecBandStructure
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/ExtFPMD/" class="md-nav__link">
+        ExtFPMD
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/FileFormats/" class="md-nav__link">
+        FileFormats
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/FitProcess/" class="md-nav__link">
+        FitProcess
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/ForcesStresses/" class="md-nav__link">
+        ForcesStresses
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/FrequencyMeshMBPT/" class="md-nav__link">
+        FrequencyMeshMBPT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/GeoConstraints/" class="md-nav__link">
+        GeoConstraints
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/GeoOpt/" class="md-nav__link">
+        GeoOpt
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Git/" class="md-nav__link">
+        Git
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/GSintroduction/" class="md-nav__link">
+        GSintroduction
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/GW/" class="md-nav__link">
+        GW
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/GWls/" class="md-nav__link">
+        GWls
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Hybrids/" class="md-nav__link">
+        Hybrids
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/k-points/" class="md-nav__link">
+        K points
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/LatticeModel/" class="md-nav__link">
+        LatticeModel
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/LatticeWannier/" class="md-nav__link">
+        LatticeWannier
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/LWFModel/" class="md-nav__link">
+        LWFModel
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/LDAminushalf/" class="md-nav__link">
+        LDAminushalf
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/LOTF/" class="md-nav__link">
+        LOTF
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/longwave/" class="md-nav__link">
+        Longwave
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Macroave/" class="md-nav__link">
+        Macroave
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/MagField/" class="md-nav__link">
+        MagField
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/MagMom/" class="md-nav__link">
+        MagMom
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/MolecularDynamics/" class="md-nav__link">
+        MolecularDynamics
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/multidtset/" class="md-nav__link">
+        Multidtset
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/nonlinear/" class="md-nav__link">
+        Nonlinear
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Optic/" class="md-nav__link">
+        Optic
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Output/" class="md-nav__link">
+        Output
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/parallelism/" class="md-nav__link">
+        Parallelism
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/PAW/" class="md-nav__link">
+        PAW
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/PIMD/" class="md-nav__link">
+        PIMD
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Planewaves/" class="md-nav__link">
+        Planewaves
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Phonons/" class="md-nav__link">
+        Phonons
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/PhononBands/" class="md-nav__link">
+        PhononBands
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/PhononWidth/" class="md-nav__link">
+        PhononWidth
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/PortabilityNonRegression/" class="md-nav__link">
+        PortabilityNonRegression
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/positron/" class="md-nav__link">
+        Positron
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/printing/" class="md-nav__link">
+        Printing
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/PseudosPAW/" class="md-nav__link">
+        PseudosPAW
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/q-points/" class="md-nav__link">
+        Q points
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/RandStopPow/" class="md-nav__link">
+        RandStopPow
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Recursion/" class="md-nav__link">
+        Recursion
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/RPACorrEn/" class="md-nav__link">
+        RPACorrEn
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/SCFControl/" class="md-nav__link">
+        SCFControl
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/SCFAlgorithms/" class="md-nav__link">
+        SCFAlgorithms
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/SelfEnergy/" class="md-nav__link">
+        SelfEnergy
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/SmartSymm/" class="md-nav__link">
+        SmartSymm
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/spinpolarisation/" class="md-nav__link">
+        Spinpolarisation
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/SpinDynamicsMultibinit/" class="md-nav__link">
+        SpinDynamicsMultibinit
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/STM/" class="md-nav__link">
+        STM
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Susceptibility/" class="md-nav__link">
+        Susceptibility
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/TDDFT/" class="md-nav__link">
+        TDDFT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/TDepES/" class="md-nav__link">
+        TDepES
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Temperature/" class="md-nav__link">
+        Temperature
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/TransPath/" class="md-nav__link">
+        TransPath
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/TuningSpeedMem/" class="md-nav__link">
+        TuningSpeedMem
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Unfolding/" class="md-nav__link">
+        Unfolding
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/UnitCell/" class="md-nav__link">
+        UnitCell
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/vdw/" class="md-nav__link">
+        Vdw
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Verification/" class="md-nav__link">
+        Verification
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Wannier/" class="md-nav__link">
+        Wannier
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/Wavelets/" class="md-nav__link">
+        Wavelets
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/xc/" class="md-nav__link">
+        Xc
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topics/external_resources/" class="md-nav__link">
+        External Resources
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_3" type="checkbox" id="__nav_3" >
+      
+      <label class="md-nav__link" for="__nav_3">
+        Variables
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Variables" data-md-level="1">
+        <label class="md-nav__title" for="__nav_3">
+          <span class="md-nav__icon md-icon"></span>
+          Variables
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/" class="md-nav__link">
+        All Variables
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_3_2" type="checkbox" id="__nav_3_2" >
+      
+      <label class="md-nav__link" for="__nav_3_2">
+        Abinit
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Abinit" data-md-level="2">
+        <label class="md-nav__title" for="__nav_3_2">
+          <span class="md-nav__icon md-icon"></span>
+          Abinit
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/basic/" class="md-nav__link">
+        Basic
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/bse/" class="md-nav__link">
+        Bethe-Salpeter
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/dev/" class="md-nav__link">
+        Developers
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/dmft/" class="md-nav__link">
+        DMFT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/eph/" class="md-nav__link">
+        Electron-Phonon
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/ffield/" class="md-nav__link">
+        Varff
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/files/" class="md-nav__link">
+        File-handling
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/geo/" class="md-nav__link">
+        Geometry
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/gstate/" class="md-nav__link">
+        Ground-State
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/gw/" class="md-nav__link">
+        GW
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/internal/" class="md-nav__link">
+        Internal
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/paral/" class="md-nav__link">
+        Parallelism
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/paw/" class="md-nav__link">
+        PAW
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/dfpt/" class="md-nav__link">
+        DFPT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/rlx/" class="md-nav__link">
+        Relaxation
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/vdw/" class="md-nav__link">
+        VdW
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/w90/" class="md-nav__link">
+        Wannier90
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/anaddb/" class="md-nav__link">
+        Anaddb
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/atdep/" class="md-nav__link">
+        aTDEP
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/multibinit/" class="md-nav__link">
+        Multibinit
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/optic/" class="md-nav__link">
+        Optic
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/aim/" class="md-nav__link">
+        Aim
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/external_parameters/" class="md-nav__link">
+        External Parameters
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/varset_stats/" class="md-nav__link">
+        Statistics
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_4" type="checkbox" id="__nav_4" >
+      
+      <label class="md-nav__link" for="__nav_4">
+        Tutorials
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Tutorials" data-md-level="1">
+        <label class="md-nav__title" for="__nav_4">
+          <span class="md-nav__icon md-icon"></span>
+          Tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_4_2" type="checkbox" id="__nav_4_2" >
+      
+      <label class="md-nav__link" for="__nav_4_2">
+        Basic tutorials
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Basic tutorials" data-md-level="2">
+        <label class="md-nav__title" for="__nav_4_2">
+          <span class="md-nav__icon md-icon"></span>
+          Basic tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/base1/" class="md-nav__link">
+        basic1
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/base2/" class="md-nav__link">
+        basic2
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/base3/" class="md-nav__link">
+        basic3
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/base4/" class="md-nav__link">
+        basic4
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/abinit_build/" class="md-nav__link">
+        ABINIT_build
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paw1/" class="md-nav__link">
+        PAW1
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/spin/" class="md-nav__link">
+        Spin
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/polarization/" class="md-nav__link">
+        Polarization & finite field
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/rf1/" class="md-nav__link">
+        DFPT1
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/rf2/" class="md-nav__link">
+        DFPT2
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/basepar/" class="md-nav__link">
+        parallelism
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_4_10" type="checkbox" id="__nav_4_10" >
+      
+      <label class="md-nav__link" for="__nav_4_10">
+        ABINIT postprocessors
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="ABINIT postprocessors" data-md-level="2">
+        <label class="md-nav__title" for="__nav_4_10">
+          <span class="md-nav__icon md-icon"></span>
+          ABINIT postprocessors
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/atdep1/" class="md-nav__link">
+        aTDEP1
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/cut3d/" class="md-nav__link">
+        cut3D
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/fold2bloch/" class="md-nav__link">
+        fold2bloch
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/optic/" class="md-nav__link">
+        optic
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/wannier90/" class="md-nav__link">
+        wannier90
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/z2pack/" class="md-nav__link">
+        Z2pack
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_4_11" type="checkbox" id="__nav_4_11" >
+      
+      <label class="md-nav__link" for="__nav_4_11">
+        DFT beyond basics
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="DFT beyond basics" data-md-level="2">
+        <label class="md-nav__title" for="__nav_4_11">
+          <span class="md-nav__icon md-icon"></span>
+          DFT beyond basics
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/nuc/" class="md-nav__link">
+        properties at the nucleus
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/dftu/" class="md-nav__link">
+        DFT+U
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/ucalc_crpa/" class="md-nav__link">
+        U_calc_RPA
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/ucalc_lr/" class="md-nav__link">
+        U_calc_LR
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paw2/" class="md-nav__link">
+        PAW2
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paw3/" class="md-nav__link">
+        PAW3
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/positron/" class="md-nav__link">
+        positron
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_4_12" type="checkbox" id="__nav_4_12" >
+      
+      <label class="md-nav__link" for="__nav_4_12">
+        Many-Body Theory & excitations
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Many-Body Theory & excitations" data-md-level="2">
+        <label class="md-nav__title" for="__nav_4_12">
+          <span class="md-nav__icon md-icon"></span>
+          Many-Body Theory & excitations
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/gw1/" class="md-nav__link">
+        GW1
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/gw2/" class="md-nav__link">
+        GW2
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/bse/" class="md-nav__link">
+        Bethe-Salpeter
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/dmft/" class="md-nav__link">
+        DMFT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/tddft/" class="md-nav__link">
+        TDDFT (Casida)
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_4_13" type="checkbox" id="__nav_4_13" >
+      
+      <label class="md-nav__link" for="__nav_4_13">
+        DFPT & electron-phonon
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="DFPT & electron-phonon" data-md-level="2">
+        <label class="md-nav__title" for="__nav_4_13">
+          <span class="md-nav__icon md-icon"></span>
+          DFPT & electron-phonon
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/elastic/" class="md-nav__link">
+        elastic
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/nlo/" class="md-nav__link">
+        nonlinear
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/lattice_wannier/" class="md-nav__link">
+        lattice_wannier
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/eph_intro/" class="md-nav__link">
+        eph_intro
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/eph4mob/" class="md-nav__link">
+        eph for mobilities
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/eph4zpr/" class="md-nav__link">
+        eph for zero-point renormalization
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/eph_legacy/" class="md-nav__link">
+        eph_legacy
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/eph_tdep_legacy/" class="md-nav__link">
+        tdepes_legacy
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_4_14" type="checkbox" id="__nav_4_14" >
+      
+      <label class="md-nav__link" for="__nav_4_14">
+        Multibinit
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Multibinit" data-md-level="2">
+        <label class="md-nav__title" for="__nav_4_14">
+          <span class="md-nav__icon md-icon"></span>
+          Multibinit
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/multibinit/" class="md-nav__link">
+        introduction to multibinit
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/lattice_model/" class="md-nav__link">
+        lattice_model
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/spin_model/" class="md-nav__link">
+        spin_model
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/lwf_model/" class="md-nav__link">
+        lwf_model
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_4_15" type="checkbox" id="__nav_4_15" >
+      
+      <label class="md-nav__link" for="__nav_4_15">
+        Advanced parallelism
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Advanced parallelism" data-md-level="2">
+        <label class="md-nav__title" for="__nav_4_15">
+          <span class="md-nav__icon md-icon"></span>
+          Advanced parallelism
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paral_bandpw/" class="md-nav__link">
+        paral_band_PW
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paral_gswvl/" class="md-nav__link">
+        paral_wavelets
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paral_moldyn/" class="md-nav__link">
+        paral_MD
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paral_images/" class="md-nav__link">
+        paral_images
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paral_dfpt/" class="md-nav__link">
+        paral_DFPT
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/paral_mbt/" class="md-nav__link">
+        paral_MBPT
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_5" type="checkbox" id="__nav_5" >
+      
+      <label class="md-nav__link" for="__nav_5">
+        FAQ
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="FAQ" data-md-level="1">
+        <label class="md-nav__title" for="__nav_5">
+          <span class="md-nav__icon md-icon"></span>
+          FAQ
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/configuration_and_compilation/" class="md-nav__link">
+        Configuration and compilation
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/general_questions/" class="md-nav__link">
+        General questions
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/pre_and_post_processing/" class="md-nav__link">
+        Pre/Post processing
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/ground_state/" class="md-nav__link">
+        Ground state
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/dfpt/" class="md-nav__link">
+        DFPT
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_6" type="checkbox" id="__nav_6" >
+      
+      <label class="md-nav__link" for="__nav_6">
+        Theory
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Theory" data-md-level="1">
+        <label class="md-nav__title" for="__nav_6">
+          <span class="md-nav__icon md-icon"></span>
+          Theory
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/geometry/" class="md-nav__link">
+        Geometry
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/spherical_harmonics/" class="md-nav__link">
+        Spherical Harmonics
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/wavefunctions/" class="md-nav__link">
+        Wavefunctions
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/noncollinear/" class="md-nav__link">
+        Noncollinear
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/pseudopotentials/" class="md-nav__link">
+        Pseudopotentials
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/mbt/" class="md-nav__link">
+        Many-Body Perturbation Theory
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/bse/" class="md-nav__link">
+        Bethe-Salpeter
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/documents/" class="md-nav__link">
+        Documents
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/acknowledgments/" class="md-nav__link">
+        Acknowledgments
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/bibliography/" class="md-nav__link">
+        Bibliography
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/acronyms/" class="md-nav__link">
+        Acronyms
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_7" type="checkbox" id="__nav_7" >
+      
+      <label class="md-nav__link" for="__nav_7">
+        Developers
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Developers" data-md-level="1">
+        <label class="md-nav__title" for="__nav_7">
+          <span class="md-nav__icon md-icon"></span>
+          Developers
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/git_and_gitlab/" class="md-nav__link">
+        Git and Gitlab
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/developers_howto/" class="md-nav__link">
+        HowTo for developers
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/abimkdocs/" class="md-nav__link">
+        Abimkdocs
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/markdown/" class="md-nav__link">
+        Markdown
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_7_5" type="checkbox" id="__nav_7_5" >
+      
+      <label class="md-nav__link" for="__nav_7_5">
+        Test Suite
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Test Suite" data-md-level="2">
+        <label class="md-nav__title" for="__nav_7_5">
+          <span class="md-nav__icon md-icon"></span>
+          Test Suite
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/testsuite/" class="md-nav__link">
+        Test list
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/testsuite_howto/" class="md-nav__link">
+        Test Suite Howto
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/new_testsuite/" class="md-nav__link">
+        YAML-based test suite Howto
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/yaml_tools_api/" class="md-nav__link">
+        YAML-based test suite Python tools and API
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/XgType/" class="md-nav__link">
+        XgType
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_7_7" type="checkbox" id="__nav_7_7" >
+      
+      <label class="md-nav__link" for="__nav_7_7">
+        Pseudos
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="Pseudos" data-md-level="2">
+        <label class="md-nav__title" for="__nav_7_7">
+          <span class="md-nav__icon md-icon"></span>
+          Pseudos
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/psp1_info/" class="md-nav__link">
+        psp1
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/psp3_info/" class="md-nav__link">
+        psp3
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/psp45_info/" class="md-nav__link">
+        psp45
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/psp5spinorbit_info/" class="md-nav__link">
+        psp5
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/psp6_info/" class="md-nav__link">
+        psp6
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/psp8_info/" class="md-nav__link">
+        psp8
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/codestats/" class="md-nav__link">
+        Code stats
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/autoconf_examples/" class="md-nav__link">
+        Autoconf_examples
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/testlink/" class="md-nav__link">
+        Test Page for linkcheck
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+        <input class="md-nav__toggle md-toggle" data-md-toggle="__nav_8" type="checkbox" id="__nav_8" >
+      
+      <label class="md-nav__link" for="__nav_8">
+        About
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+      <nav class="md-nav" aria-label="About" data-md-level="1">
+        <label class="md-nav__title" for="__nav_8">
+          <span class="md-nav__icon md-icon"></span>
+          About
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/release-notes/" class="md-nav__link">
+        Release Notes
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/contributing/" class="md-nav__link">
+        Contributing
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/history/" class="md-nav__link">
+        History
+      </a>
+    </li>
+  
+
+          
+            
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/license/" class="md-nav__link">
+        License
+      </a>
+    </li>
+  
+
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0-introducing-the-computation-of-responses" class="md-nav__link">
+    0 Introducing the computation of responses
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-description-of-perturbations" class="md-nav__link">
+    1 Description of perturbations
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-filenames-and-input-of-ground-state-wavefunctions" class="md-nav__link">
+    2 Filenames and input of ground-state wavefunctions
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-use-of-symmetries" class="md-nav__link">
+    3 The use of symmetries
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-organisation-of-response-function-computations" class="md-nav__link">
+    4 Organisation of response-function computations
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-list-of-relevant-input-variables" class="md-nav__link">
+    5 List of relevant input variables
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-the-different-output-files" class="md-nav__link">
+    6 The different output files
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-numerical-quality-of-the-calculations" class="md-nav__link">
+    7 Numerical quality of the calculations
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          <div class="md-content" data-md-component="content">
+            <article class="md-content__inner md-typeset">
+              
+
+                
+                  <a href="https://github.com/abinit/abinit/edit/master/doc/guide/respfn.md" title="Edit this page" class="md-content__button md-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75L3 17.25z"/></svg>
+                  </a>
+                
+                
+                <h1 id="the-dfpt-respfn-code">The DFPT (respfn) code<a class="headerlink" href="#the-dfpt-respfn-code" title="Permanent link">&para;</a></h1>
+<p>This page complements the main <a class="wikilink user-guide-wikilink" href="/guide/abinit">abinit help file</a>, for matters related
+to responses to perturbations computed with DFPT.
+It will be easier to discover the present file with the help of the <a class="wikilink lesson-wikilink" href="/tutorial/rf1">DFPT1 tutorial</a>.  </p>
+<p><a id="intro"></a> </p>
+<h2 id="0-introducing-the-computation-of-responses">0 Introducing the computation of responses<a class="headerlink" href="#0-introducing-the-computation-of-responses" title="Permanent link">&para;</a></h2>
+<p>ABINIT can compute the response to different perturbations, and provide access
+to quantities that are second derivatives of total energy (2DTE) with respect
+to these perturbations. 
+Presently, they can be of four types: </p>
+<ol>
+<li>phonons </li>
+<li>static homogeneous electric field</li>
+<li>strain  </li>
+<li>magnetic field (coupling to the spin, not the orbital motion)</li>
+</ol>
+<p>The physical properties connected to 2DTE with respect to perturbations (1) and (2) are the phonon
+dynamical matrices, the dielectric tensor, and the Born effective charges,
+while the additional strain perturbation (3), mixed with phonon and electric
+field leads to elastic constant, internal strain, and piezoelectricity.
+The magnetic field perturbation is a recent addition to ABINIT, and will not be detailed at present.</p>
+<p>More functionalities of the computation of responses should be implemented
+sooner or later. Some third derivatives of the
+total energy (3DTE) are also implemented. The 3DTE might give phonon-phonon
+coupling, non-linear electric response, anharmonic elastic constants, Gruneisen parameters,&hellip;</p>
+<p>The basic quantities that ABINIT will compute are the <strong>first-order</strong> derivatives
+of the wavefunctions (1WF) with respect to these perturbations. The later
+calculation of the 2DTE and 3DTE from these 1WF is an easy computational task:
+the construction of the 2DTE with respect to perturbations j1 and j2
+involves mainly evaluating matrix elements between the 1WF of j1 and/or the 1WF of j2. 
+More details on this technique can be found in <a class="wikilink citation-wikilink" data-tippy-content="First-principles responses of solids to atomic displacements and homogeneous electric fields: Implementation of a conjugate-gradient algorithm" data-toggle="popover" href="/theory/bibliography#gonze1997">[Gonze1997]</a> and <a class="wikilink citation-wikilink" data-tippy-content="Dynamical matrices, Born effective charges, dielectric permittivity tensors, and interatomic force constants from density-functional perturbation theory" data-toggle="popover" href="/theory/bibliography#gonze1997a">[Gonze1997a]</a>.</p>
+<p>The calculation of the 1WF for a particular perturbation is done using a
+variational principle and an algorithm rather similar to the one used to find
+the unperturbed ground-state wavefunctions. Thus, a lot of technical details
+and parameters are the same for both ground-state and response-function
+calculations. This justifies the development of one unique code for these two
+classes of properties: many of the routines of abinit are common in these
+calculations, or had to be duplicated, but with relatively small modifications.</p>
+<p>The ABINIT code performs a rather primitive analysis of the calculated 2DTEs.
+For example, it gives the phonon frequencies, electronic dielectric tensor and
+effective charges. But the main output of the code is the Derivative DataBase
+(DDB): a file that contains the set of all 2DTEs and 3DTEs calculated by the
+code. This DDB can be manipulated by the MRGDDB code, and fully analyzed by
+the Anaddb code. See the corresponding <a class="wikilink user-guide-wikilink" href="/guide/mrgddb">mrgddb help file</a> and <a class="wikilink user-guide-wikilink" href="/guide/anaddb">anaddb help file</a>.</p>
+<p><a id="1"></a></p>
+<h2 id="1-description-of-perturbations">1 Description of perturbations<a class="headerlink" href="#1-description-of-perturbations" title="Permanent link">&para;</a></h2>
+<p>The perturbation of the <strong>phonon</strong> type is the displacement of one atom along
+one of the axis of the unit cell, by a unit of length (in reduced coordinates).
+It is characterized by two integer numbers and one wavevector.
+The two integer numbers are the number of the moved atom, which will be noted
+<strong>ipert</strong>, and the number of the axis of the unit cell, which will be noted <strong>idir</strong>. </p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p><em>ipert</em> for phonon perturbation can have values between 1 and <a class="wikilink codevar-wikilink" href="/variables/basic#natom">natom</a>,
+<em>idir</em> can have values between 1 and 3.</p>
+</div>
+<p>The set of all possible phonon perturbations for one wavevector has thus 3 * <a class="wikilink codevar-wikilink" href="/variables/basic#natom">natom</a> elements. 
+From this basis set, all phonons can be constructed by linear combination. 
+The set of atoms to be moved in one dataset of ABINIT is determined by the input
+variable <a class="wikilink codevar-wikilink" href="/variables/dfpt#rfatpol">rfatpol</a>. The set of directions to be considered in one dataset of
+ABINIT is determined by the input variable <a class="wikilink codevar-wikilink" href="/variables/dfpt#rfdir">rfdir</a>. The wavevector to be
+considered in one dataset of ABINIT is determined by the input variables
+<a class="wikilink codevar-wikilink" href="/variables/gstate#nqpt">nqpt</a>, <a class="wikilink codevar-wikilink" href="/variables/gstate#qpt">qpt</a>, and <a class="wikilink codevar-wikilink" href="/variables/gstate#qptnrm">qptnrm</a>.</p>
+<p>The perturbations of the <strong>electric field</strong> type are</p>
+<ul>
+<li>the application of the homogeneous electric field along the axes of the reciprocal lattice </li>
+<li>the derivative of the Hamiltonian with respect to the electronic wavevector along 
+    the axes of the reciprocal lattice (which allows to compute derivatives of wavefunctions with respect to their wavevector), 
+    an <strong>auxiliary</strong> quantity needed <strong>before</strong> the application of the homogeneous electric field. 
+    The perturbation is the change of wavevector by dk in the Hamiltonian, hence the perturbation 
+    is referred to as the derivative dk perturbation (&ldquo;ddk&rdquo; perturbation). </li>
+</ul>
+<dl>
+<dt>Note 1</dt>
+<dd>the ddk perturbation is defined as the derivative with respect to k
+in reduced coordinates; this is equivalent to applying a linear perturbation
+of strength <span><span class="MathJax_Preview">2\pi</span><script type="math/tex">2\pi</script></span> along the conjugate direction in real space. This statement
+comes from the derivation of the phase factor <span><span class="MathJax_Preview">\exp(i2\pi kr)</span><script type="math/tex">\exp(i2\pi kr)</script></span> with respect to
+k in reduced coordinates.</dd>
+<dt>Note 2</dt>
+<dd>in case the electric field type perturbation is computed inside a
+finite electric field, the derivative of the Hamiltonian with respect to the
+electronic wavevector is not computed: everything is done by a finite-
+difference technique. Also, the definition of the homogeneous electric field
+perturbation is not along the axes of the reciprocal lattice, but in cartesian
+coordinates. Sorry for the possible confusion &hellip;</dd>
+</dl>
+<p>These electric-type perturbations are also characterized by two numbers:
+<em>ipert</em> being natom + 1 for the ddk perturbation and natom + 2 for the electric
+field, and <em>idir</em> being 1, 2 or 3, as for phonon perturbations. Although the
+possibility of electric field characterized by a non-zero wavevector is
+envisioned for a future version of the code, at present only homogeneous
+fields are considered. So the wavevector of the electric field type
+perturbations is <span><span class="MathJax_Preview">\Gamma</span><script type="math/tex">\Gamma</script></span> (q=0).</p>
+<p>The perturbations of the <strong>strain</strong> type are either an uniaxial strain or a
+shear strain. The strain perturbations are considered in cartesian coordinates
+(x,y,z). They are characterized by two numbers, with <em>ipert</em> being natom + 3 for
+the uniaxial strains, and natom + 4 for the shear strains, and <em>idir</em> describes
+the particular component. </p>
+<p>Explicitly, for uniaxial strains:</p>
+<ul>
+<li>idir = 1 gives the xx strain perturbation, </li>
+<li>idir = 2 gives the yy strain perturbation, </li>
+<li>idir = 3 gives the zz strain perturbation, </li>
+</ul>
+<p>while for shear strains:</p>
+<ul>
+<li>idir=1 gives the yz strain perturbation, </li>
+<li>idir=2 gives the xz perturbation, </li>
+<li>idir=3 gives the xy perturbation.  </li>
+</ul>
+<p>Note that the &ldquo;rigid-atom&rdquo; elastic constants, as output of ABINIT, are those
+obtained with <strong>frozen</strong> internal coordinates. The internal coordinate
+relaxation, needed to give &ldquo;physical&rdquo; elastic constants can be handled through
+the knowledge of the internal strain and dynamical matrix at <span><span class="MathJax_Preview">\Gamma</span><script type="math/tex">\Gamma</script></span>, in ANADDB.
+Of course, if all the internal coordinate are fixed by symmetry, all the
+internal strains vanish, and the &ldquo;rigid-atom&rdquo; and &ldquo;physical&rdquo; elastic constants are equal.<br />
+Limitations of the present implementation (as of v5.7):</p>
+<ul>
+<li>Symmetry is presently used to skip redundant k points in the BZ sum, 
+    but not to skip redundant strain perturbations.</li>
+</ul>
+<p>We also define the index of the perturbation, called <em>pertcase</em>, equal to idir + 3 * (ipert - 1). 
+Accordingly, pertcase runs from 1 to 3 * (natom + 4), and will be
+needed to identify output and input files, see section 6.</p>
+<div class="admonition summary">
+<p class="admonition-title">Summary</p>
+<p>To summarize, the perturbations are characterized by two numbers, <strong>ipert</strong> from
+1 to natom + 4, and <strong>idir</strong>, from 1 to 3, as well as one wavevector (that is
+gamma when a non-phonon perturbation is considered). A number called
+<strong>pertcase</strong> combines <em>ipert</em> and <em>idir</em>, and runs from 1 to 3 * (natom + 4).</p>
+</div>
+<p>The 2DTE, being derivative of the total energy with respect to two
+perturbations, will be characterized by two sets of (idir,ipert), or by two
+pertcase numbers, while 3DTE will need three such sets or pertcase numbers.
+In addition they will depend on one wavevector (for 2DTE) or two wavevectors (for 3DTE).</p>
+<p>In the non-stationary implementation of the 2DTE, used for off-diagonal elements in ABINIT, the first pertcase
+corresponds to the perturbation that gives the derivative of the potential,
+and the second pertcase corresponds to the perturbation that gives the
+derivative of the wavefunctions.</p>
+<p><a id="2"></a></p>
+<h2 id="2-filenames-and-input-of-ground-state-wavefunctions">2 Filenames and input of ground-state wavefunctions<a class="headerlink" href="#2-filenames-and-input-of-ground-state-wavefunctions" title="Permanent link">&para;</a></h2>
+<p>The <strong>same</strong> &lsquo;files&rsquo; file as for GS calculations is used for RF calculations.
+Actually, in the multi-dataset mode, one will be able to make in one ABINIT
+run, ground-state computations as well as response-function computations, so
+that the &lsquo;files&rsquo; file must be the same.... The &lsquo;input&rsquo; file will have many
+common input variables for these different cases, but also some separate ones.</p>
+<p>Two ground-state wavefunction files might be needed:</p>
+<ul>
+<li>the file of ground-state wavefunctions at a set of wavevectors, named k-points</li>
+<li>the file of ground-state wavefunctions at the corresponding k+q, where q is the wavevector of the perturbation</li>
+</ul>
+<p>These files also contain the corresponding eigenvalues.</p>
+<p>Note that the second file (k+q) will be identical to the first one (k), in the
+case of zero-wavevector perturbation. Also, if the q-wavevector maps the
+k-point grid onto itself (q being the difference between points that belong to
+the grid), all the information on the k+q grid is contained in the k grid, a
+fact that ABINIT is able to exploit.</p>
+<p>One should have a look at the input variables <a class="wikilink codevar-wikilink" href="/variables/files#irdwfk">irdwfk</a>, and <a class="wikilink codevar-wikilink" href="/variables/files#irdwfq">irdwfq</a>, for
+a description of the ground-state wavefunction file names generated from the
+root names provided in the &lsquo;files&rsquo; file. In the multi-dataset mode, the
+following input variables will be relevant: <a class="wikilink codevar-wikilink" href="/variables/files#getwfk">getwfk</a>, and <a class="wikilink codevar-wikilink" href="/variables/files#getwfq">getwfq</a>. The
+file names of the ground-state wavefunction file follow the same convention as
+for the ground-state case. Thus, read the 
+<a class="wikilink user-guide-wikilink" href="/guide/abinit#files-file">corresponding section</a> of the abinit help file, if needed.</p>
+<p>In the case of an electric field perturbation, the output 1WF of the
+corresponding ddk perturbation is needed as input. If the option <a class="wikilink codevar-wikilink" href="/variables/dfpt#rfelfd">rfelfd</a>=1
+is used, then the code will take care of doing first the derivative dk
+perturbation calculation, then write the 1WF at the correct place, as an
+output file, then begin the homogeneous field perturbation calculation.
+Usually, the use of <a class="wikilink codevar-wikilink" href="/variables/dfpt#rfelfd">rfelfd</a>=1 is not recommended, as the ddk computation is
+the most often done with different parameters as the electric field perturbation,
+a dataset with <a class="wikilink codevar-wikilink" href="/variables/dfpt#rfelfd">rfelfd</a>=2 being followed with a dataset with <a class="wikilink codevar-wikilink" href="/variables/dfpt#rfelfd">rfelfd</a>=3.</p>
+<p>The nomenclature for first-order wavefunction files is also given in the
+<a class="wikilink user-guide-wikilink" href="/guide/abinit#files-file">abinit help</a> file, but it is worth to specify it in more
+detail here. The root name is formed from the string of character in the third
+line of the &lsquo;files&rsquo; file (for an input file) or the fourth line of the &lsquo;files&rsquo;
+file (for an output file), that is complemented, in the multi-dataset mode, by
+&lsquo; <strong>_DS</strong> &lsquo; and the dataset number, and then,
+the string &lsquo; <strong>_1WF</strong> &lsquo; is added, followed by pertcase (the index of the perturbation). This gives, e.g., for
+a &lsquo;files&rsquo; file whose fourth line is &lsquo;/tmp/o&rsquo;, for the dataset number 3, and a
+perturbation corresponding to the displacement of the second atom in the x
+direction (pertcase=4), the following name of the corresponding 1<sup>st</sup>-order
+wavefunction output file:</p>
+<div class="codehilite"><pre><span></span><code> /tmp/o_DS3_1WF4
+</code></pre></div>
+
+<p>Such a file might be used as input of another computation, or of another dataset.</p>
+<p>The relevant input variables are: <a class="wikilink codevar-wikilink" href="/variables/files#ird1wf">ird1wf</a>, and <a class="wikilink codevar-wikilink" href="/variables/files#irdddk">irdddk</a>, as well as
+<a class="wikilink codevar-wikilink" href="/variables/files#get1wf">get1wf</a>, and <a class="wikilink codevar-wikilink" href="/variables/files#getddk">getddk</a>, in the multi-dataset mode.</p>
+<p><a id="symmetries"></a></p>
+<h2 id="3-the-use-of-symmetries">3 The use of symmetries<a class="headerlink" href="#3-the-use-of-symmetries" title="Permanent link">&para;</a></h2>
+<p>In order to understand correctly the behaviour of response-function runs, 
+some information on the use of symmetries must be given.</p>
+<p>Some perturbations (including their wavevector) may be invariant for some
+symmetries. The code is able to use symmetries to skip perturbations of which a
+symmetric has already been calculated (except in the case of strain
+perturbations). ABINIT is also able to use the symmetries that keeps the
+perturbations invariant, to reduce the number of k points needed for the
+sampling of electronic wavefunctions in the Brillouin zone (although this
+feature is not optimal yet). There is one exception to this, the ddk
+perturbation, for which the spatial symmetries cannot be used yet.</p>
+<p>In any case, unlike for the ground-state, the input k-point set for response
+function should NOT have been decreased by using spatial symmetries, prior to
+the loop over perturbations (see section 4). Only the time-reversal symmetry,
+retained by calculations at q=0, ought to be used to decrease this input
+k-point set. Considering each perturbation in turn, ABINIT will be able to
+select from this non-reduced set of k-points, the proper k-point set,
+automatically, by using the symmetries that leave each perturbation invariant.</p>
+<p>Accordingly, the preferred way to generate the k-point grid is of course to
+use the <a class="wikilink codevar-wikilink" href="/variables/basic#ngkpt">ngkpt</a> or <a class="wikilink codevar-wikilink" href="/variables/gstate#kptrlatt">kptrlatt</a> input variables, with different values of <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>:</p>
+<ul>
+<li>kptopt = 1 for the ground state</li>
+<li>kptopt = 2 for response functions at q=0 </li>
+<li>kptopt = 3 for response functions at non-zero q </li>
+</ul>
+<p><a id="4"></a></p>
+<h2 id="4-organisation-of-response-function-computations">4 Organisation of response-function computations<a class="headerlink" href="#4-organisation-of-response-function-computations" title="Permanent link">&para;</a></h2>
+<p>In agreement with the information provided in the previous sections, different
+cases can be distinguished.</p>
+<p>When one considers the response to an atomic displacement with q=0, the
+following procedure is suggested:</p>
+<ul>
+<li>
+<p>first, a self-consistent ground-state computation with the restricted set of k-points 
+    in the Irreducible Brillouin Zone (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=1)</p>
+</li>
+<li>
+<p>second, a self-consistent response-function computation with the atomic displacement perturbation, 
+    with the half set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=2)</p>
+</li>
+</ul>
+<p>When one considers the response to an electric field (with q=0), the following
+procedure is suggested:</p>
+<ul>
+<li>
+<p>first, a self-consistent ground-state computation with the restricted set of k-points 
+    in the Irreducible Brillouin Zone (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=1)</p>
+</li>
+<li>
+<p>second, a non-self-consistent response-function computation of the d/dk perturbation, 
+    with the half set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=2, and <a class="wikilink codevar-wikilink" href="/variables/basic#iscf">iscf</a>=-3)</p>
+</li>
+<li>
+<p>third, a self-consistent response-function computation of the electric field perturbation, 
+    with the half set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=2)</p>
+</li>
+</ul>
+<p>When one considers the response to an atomic displacement in the special case
+where q connects k-points that both belong to the special k-point grid, the
+following procedure is suggested:</p>
+<ul>
+<li>
+<p>first, a self-consistent ground-state computation with the restricted set of k-points 
+    in the Irreducible Brillouin Zone (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=1)</p>
+</li>
+<li>
+<p>second, a self-consistent response-function computation of the atomic displacement perturbation, 
+    with the full set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=3)</p>
+</li>
+</ul>
+<p>When one considers the response to an atomic displacement for a general q
+point, the following procedure is suggested:</p>
+<ul>
+<li>
+<p>first, a self-consistent ground-state computation with the restricted set of k-points 
+    in the Irreducible Brillouin Zone (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=1)</p>
+</li>
+<li>
+<p>second, a non-self-consistent ground-state run with the set of k+q points, that might be 
+    reduced thanks to symmetries (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=1)</p>
+</li>
+<li>
+<p>third, a self-consistent response-function computation of the atomic displacement perturbation, 
+    with the full set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=3)</p>
+</li>
+</ul>
+<p>Of course, these different steps can be combined when a set of responses is
+looked for. In particular, the computations of responses at gamma, in the case
+where the full dynamical matrix as well as the dielectric tensor and the Born
+effective charges are needed, can be combined as follows:</p>
+<ul>
+<li>
+<p>first, a self-consistent ground-state computation with the restricted set of k-points 
+    in the Irreducible Brillouin Zone (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=1)</p>
+</li>
+<li>
+<p>second, the three non-self-consistent response-function computations (one for each direction) 
+    of the d/dk perturbation, with the half set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=2, and <a class="wikilink codevar-wikilink" href="/variables/basic#iscf">iscf</a>=-3)</p>
+</li>
+<li>
+<p>third, all the self-consistent response-function computations of the electric field perturbations 
+    and of the atomic displacements, with the half set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=2)</p>
+</li>
+</ul>
+<p>Still, computations of perturbations at different q wavevectors cannot be
+mixed. But they can follow the other computations. Supposing that
+perturbations at q=0 and a general q point are to be performed, they will be combined as follows:</p>
+<ul>
+<li>
+<p>first, a self-consistent ground-state computation with the restricted set of k-points 
+    in the Irreducible Brillouin Zone (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=1)</p>
+</li>
+<li>
+<p>second, the three non-self-consistent response-function computations (one for each direction) 
+    of the d/dk perturbation, with the half set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=2, and <a class="wikilink codevar-wikilink" href="/variables/basic#iscf">iscf</a>=-3)</p>
+</li>
+<li>
+<p>third, all q=0 self-consistent response-function computations of the electric field perturbations 
+    and of the atomic displacements, with the half set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=2)</p>
+</li>
+<li>
+<p>fourth, a non-self-consistent ground-state computation with the set of k+q points, 
+    that might be reduced thanks to symmetries (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=1)</p>
+</li>
+<li>
+<p>fifth, the self-consistent response-function computations of the atomic displacement perturbations 
+    with a q wavevector, with the full set of k-points (with <a class="wikilink codevar-wikilink" href="/variables/basic#kptopt">kptopt</a>=3)</p>
+</li>
+</ul>
+<p>Note that the error in the 2DTE is <strong>linear</strong> in the <strong>ground-state</strong>
+wavefunction error (unlike the error due to the 1WFs). Moreover, a large
+prefactor is associated with this source of error (it can even cause cause the
+instability of the SCF procedure). As a consequence, the convergence of the
+ground-state wavefunction should be very good. The same is true at the level
+of the ddk wavefunctions.</p>
+<p>As mentioned in the introduction, inside the response-function part of the
+code, the calculation proceeds in two steps: first the calculation of the
+first-order derivative of the wavefunctions (1WF), then the combinations of
+these 1WF to build the 2DTE and 3DTE.</p>
+<p>In an initialisation part, the input file and all the ground-state files are
+read, and a few basic quantities are constructed.</p>
+<p>In the first part, every perturbation is examined, one at a time, separately:</p>
+<ul>
+<li>
+<p>A file containing previous RF wavefunctions is eventually read.</p>
+</li>
+<li>
+<p>The minimisation of the variational expression is performed, and this procedure generates 
+    the 1WF as well as the first-order density and potential.</p>
+</li>
+<li>
+<p>It is possible, knowing these quantities for the perturbation ipert1, to construct all the 2DTE 
+    with respect to this perturbation and any ipert2, except for ipert2 being an homogeneous electric field, 
+    in which case the derivative of the ground-state wavefunctions with respect to their wavevector (ddk) is also needed. 
+    This feature has been implemented for ipert2 being any phonon (of the same wavevector than ipert1), 
+    or an homogeneous electric field.</p>
+</li>
+<li>
+<p>The first-order wavefunctions (1WF) are written as well as the first-order density or potential (if requested).</p>
+</li>
+</ul>
+<p><a id="5"></a></p>
+<h2 id="5-list-of-relevant-input-variables">5 List of relevant input variables<a class="headerlink" href="#5-list-of-relevant-input-variables" title="Permanent link">&para;</a></h2>
+<p>A subset of the ABINIT input variables have a modified meaning or a modified
+behaviour in case of RF calculations. Here is the list of these input
+variables, together with the variables that applies only to RF computations.
+Note that the code will do a RF calculation (<a class="wikilink codevar-wikilink" href="/variables/gstate#optdriver">optdriver</a>=1) when one of
+<a class="wikilink codevar-wikilink" href="/variables/dfpt#rfphon">rfphon</a> or <a class="wikilink codevar-wikilink" href="/variables/dfpt#rfelfd">rfelfd</a> is non-zero.</p>
+<ul>
+<li><a class="wikilink codevar-wikilink" href="/variables/rlx#amu">amu</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/files#getwfk">getwfk</a>, <a class="wikilink codevar-wikilink" href="/variables/files#getwfq">getwfq</a>, <a class="wikilink codevar-wikilink" href="/variables/files#get1wf">get1wf</a>, <a class="wikilink codevar-wikilink" href="/variables/files#getddk">getddk</a> </li>
+<li><a class="wikilink codevar-wikilink" href="/variables/files#irdwfk">irdwfk</a>, <a class="wikilink codevar-wikilink" href="/variables/files#irdwfq">irdwfq</a>, <a class="wikilink codevar-wikilink" href="/variables/files#ird1wf">ird1wf</a>, <a class="wikilink codevar-wikilink" href="/variables/files#irdddk">irdddk</a> </li>
+<li><a class="wikilink codevar-wikilink" href="/variables/basic#iscf">iscf</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/basic#nkpt">nkpt</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/gstate#nqpt">nqpt</a>, <a class="wikilink codevar-wikilink" href="/variables/gstate#qpt">qpt</a>, <a class="wikilink codevar-wikilink" href="/variables/gstate#qptnrm">qptnrm</a> </li>
+<li><a class="wikilink codevar-wikilink" href="/variables/basic#nsym">nsym</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/dfpt#rfasr">rfasr</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/dfpt#rfatpol">rfatpol</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/dfpt#rfdir">rfdir</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/dfpt#rfelfd">rfelfd</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/dfpt#rfphon">rfphon</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/dfpt#dfpt_sciss">dfpt_sciss</a></li>
+<li><a class="wikilink codevar-wikilink" href="/variables/basic#tolwfr">tolwfr</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#toldfe">toldfe</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#tolvrs">tolvrs</a></li>
+</ul>
+<p><a id="output"></a></p>
+<h2 id="6-the-different-output-files">6 The different output files<a class="headerlink" href="#6-the-different-output-files" title="Permanent link">&para;</a></h2>
+<p>Output from the code goes to several places listed below.</p>
+<p><strong>6.1. The log file</strong></p>
+<p>This file is the same as the log file of the abinit code when computing ground
+state (GS) results. Possibly, the output of datasets related to response
+functions will be intertwined with those concerned with ground-state case. The
+purpose of this file is the same as in the GS case, and the use of error messages is unchanged.</p>
+<p><a id="6.2"></a>
+<strong>6.2. The main output file</strong></p>
+<p>This file is the same as the main output file of the abinit code when
+computing ground state (GS) results. Possibly, the output of datasets
+related to response functions will be intertwined with those concerned with
+ground-state case. We explain here the parts related to the RF computation.</p>
+<p>The initialisation part is the same as for the GS. So, the reader is advised
+to read the <a class="wikilink user-guide-wikilink" href="/guide/abinit#outputfile">section 6.2</a> of the abinit help file,
+as well as the first paragraph of the section <a class="wikilink user-guide-wikilink" href="/guide/abinit#6.3">6.3</a> of
+this file. Afterwards, the content of the main output file differs a bit&hellip;</p>
+<p>The main output file reports on the initialisation of the ground-state
+wavefunctions at k+q, then the loop on the perturbations begins. For each
+perturbation, there is:</p>
+<ul>
+<li>a short description of the perturbation</li>
+<li>the timing information</li>
+<li>the report on the initialisation of the 1WF</li>
+<li>then the iterations for the minimisation begin, and the output file describes 
+    the number of the iteration, the second derivative of the total energy obtained (2DTEnergy in Ha), 
+    the change in 2DTEnergy since last iteration, the maximum residual over all bands and k points, 
+    and the square of the potential residual.</li>
+<li>after the iterations are completed, the residuals are reported</li>
+<li>in case of the derivative dk perturbation, ek2 (to be explained) and the f-sum rule ratio value are printed. 
+    The f-sum rule ratio should be close to 1 (not when ecutsm/=0, however).</li>
+<li>then the components of the 2DTEnergy, broken in at most 14 pieces, depending on the perturbation</li>
+<li>then the 2DTEnergy in Hartree and in eV</li>
+<li>then the relaxation contribution (caused by changes in wavefunctions), and the non-relaxation contribution 
+    (Ewald and frozen-wavefunction contribution)</li>
+<li>then the 2DTEnergy evaluated using a non-variational expression.</li>
+</ul>
+<p>After the computation of each perturbation, the output file reports on the
+2DTE matrix elements. This part is not executed if the only perturbation is
+the derivative dk perturbation. It will give the following information:</p>
+<ul>
+<li>if <a class="wikilink codevar-wikilink" href="/variables/files#prtvol">prtvol</a>=1 or bigger, the full detail of every contribution to the 2DTE in reduced coordinates.</li>
+<li>the 2DTE in reduced coordinates.</li>
+<li>then it will use the 2DTE to perform already some analysis of the data without use the Mrgddb and Anaddb codes, namely: 
+    the full dynamical matrix (cartesian coordinates, masses included) the effective charges, and the dielectric tensor, 
+    the phonon frequencies (including the analysis of the non- analyticity if we are at <span><span class="MathJax_Preview">\Gamma</span><script type="math/tex">\Gamma</script></span>). 
+    Note that phonon frequencies lower than 1.0d-8Ha (absolute value) are automatically set to zero, 
+    while imaginary phonon frequencies (square roots of negative eigenvalues - indicating an instability) 
+    are printed as negative (this facilitates the post-processing).</li>
+</ul>
+<p>For this last analysis, the code assumes that the whole set of perturbations
+in a class has been calculated, either all the phonon perturbations or the
+homogeneous electric field perturbation, or both. If this is not true, the
+code will give results that may be wrong in the case that the reduced system
+of coordinates is not cartesian (for the dynamical matrix, the effective
+charge tensor of the dielectric matrix), or in all case wrong (the phonon
+frequencies); also the code will put zero in the matrix elements that have not been calculated. 
+A Warning message is issued if the above information cannot be trusted.</p>
+<p>Finally, the code provides the timing information.</p>
+<p><a id="6.3"></a>
+<strong>6.3. The first-order wavefunction (1WF) files</strong></p>
+<p>These are unformatted data files containing the planewaves coefficients of all
+the wavefunctions, written in the following format. First, the header (see
+<a class="wikilink user-guide-wikilink" href="/guide/abinit#header">section 6.4</a> of the abinit help file), followed by</p>
+<div class="highlight"><pre><span></span><code>     <span class="n">bantot</span><span class="o">=</span><span class="mi">0</span>                                    <span class="o">&lt;--</span> <span class="n">counts</span> <span class="n">over</span> <span class="k">all </span><span class="n">bands</span>
+     <span class="nb">index</span><span class="o">=</span><span class="mi">0</span>                                     <span class="o">&lt;--</span> <span class="nb">index </span><span class="n">for</span> <span class="n">the</span> <span class="n">wavefunctions</span>
+     <span class="k">do </span><span class="n">isppol</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">nsppol</span>
+      <span class="k">do </span><span class="n">ikpt</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">nkpt</span>
+       <span class="k">write</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span> <span class="n">npw1</span><span class="p">,</span><span class="n">nspinor</span><span class="p">,</span><span class="n">nband</span>                    <span class="o">&lt;--</span> <span class="n">for</span> <span class="n">each</span> <span class="n">k</span> <span class="n">point</span>
+       <span class="k">write</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span> <span class="n">kg</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">:</span><span class="n">npw1</span><span class="p">)</span>                        <span class="o">&lt;--</span> <span class="n">plane</span> <span class="n">wave</span> <span class="n">reduced</span> <span class="n">coordinates</span>
+       <span class="k">do </span><span class="n">iband</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">nband1</span>
+        <span class="k">write</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span> <span class="p">(</span><span class="n">eigen1</span><span class="p">(</span><span class="n">jband</span><span class="o">+</span><span class="p">(</span><span class="n">iband</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">nband</span><span class="o">+</span><span class="n">bantot</span><span class="p">),</span><span class="n">jband</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="o">*</span><span class="n">nband</span><span class="p">)</span>  <span class="o">&lt;--</span> <span class="n">column</span> <span class="n">of</span> <span class="n">eigenvalue</span> <span class="n">matrix</span>
+        <span class="k">write</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span> <span class="p">(</span><span class="n">cg</span><span class="p">(</span><span class="n">ii</span><span class="o">+</span><span class="nb">index</span><span class="p">),</span><span class="n">ii</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="o">*</span><span class="n">npw1</span><span class="o">*</span><span class="n">nspinor</span><span class="p">)</span>   <span class="o">&lt;--</span> <span class="n">wavefunction</span> <span class="n">coefficients</span>
+       <span class="k">enddo                                            </span><span class="n">for</span> <span class="n">a</span> <span class="n">single</span> <span class="n">band</span> <span class="nb">and </span><span class="n">k</span> <span class="n">point</span>
+       <span class="n">bantot</span><span class="o">=</span><span class="n">bantot</span><span class="o">+</span><span class="n">nband</span>
+       <span class="nb">index</span><span class="o">=</span><span class="nb">index</span><span class="o">+</span><span class="mi">2</span><span class="o">*</span><span class="n">npw1</span><span class="o">*</span><span class="n">nspinor</span><span class="o">*</span><span class="n">nband1</span>
+      <span class="k">enddo</span>
+<span class="k">     enddo</span>
+</code></pre></div>
+<p>In this code section, npw1(ikpt) is the number of planewaves in the basis at
+the k+q point, nband1(ikpt) is likewise the number of bands at the k point
+(which may vary among k points depending on occopt), and the factor of 2 in
+writing the wavefunction results from the fact that it is complex.<br />
+eigen1 is the array that contains the matrix element of the first-order
+Hamiltonian between the different ground-state wavefunctions. It could be used
+to build the electron-phonon coupling and deformation potentials.<br />
+Note that the format for first-order WF file differs from the format used for
+the ground-state WF file by the fact that eigen1 is now an array, and no more
+a vector, and is written with the corresponding wf, and no more before the
+writing of all wf for one k point.</p>
+<p><strong>6.4. The first-order density files</strong></p>
+<p>They consist of the header lines, followed by</p>
+<div class="highlight"><pre><span></span><code>    <span class="k">write</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span> <span class="p">(</span><span class="n">rhor1</span><span class="p">(</span><span class="n">ir</span><span class="p">),</span><span class="n">ir</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">cplex</span><span class="o">*</span><span class="n">ngfft</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">ngfft</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">ngfft</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+<p>Here, rhor1 is the change of electron density in electrons/Bohr^3. The
+parameter cplex is 1 when q=0 and 2 when q/=0 . Indeed, for q=0, the density
+change is a real quantity, while it is complex in general when q/=0 .</p>
+<p><a id="ddb"></a>
+<strong>6.5. The derivative database (DDB)</strong></p>
+<p>It is made of two parts. The first should allow one to unambiguously identify
+the run that has generated the DDB, while the second part contains the 2DTE,
+grouped by blocks of data.</p>
+<p>Note that the DDB output of the ABINIT code can be merged with other DDBs as
+described in the <a class="wikilink user-guide-wikilink" href="/guide/mrgddb">Mrgddb help file</a>.</p>
+<p>The first part contains:</p>
+<ul>
+<li>the DDB version number (that defines the structure of the DDB)</li>
+<li>seven parameters needed for the dimensionning of the DDB file 
+    (<a class="wikilink codevar-wikilink" href="/variables/basic#natom">natom</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#nkpt">nkpt</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#nsppol">nsppol</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#nsym">nsym</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#ntypat">ntypat</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#occopt">occopt</a>, and <a class="wikilink codevar-wikilink" href="/variables/basic#nband">nband</a> - 
+    or the array <a class="wikilink codevar-wikilink" href="/variables/basic#nband">nband</a> (<a class="wikilink codevar-wikilink" href="/variables/basic#nkpt">nkpt</a>* <a class="wikilink codevar-wikilink" href="/variables/basic#nsppol">nsppol</a>) if <a class="wikilink codevar-wikilink" href="/variables/basic#occopt">occopt</a>=2)</li>
+<li>different information on the run that generated the 2DTE 
+    (<a class="wikilink codevar-wikilink" href="/variables/basic#acell">acell</a>,<a class="wikilink codevar-wikilink" href="/variables/rlx#amu">amu</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#ecut">ecut</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#iscf">iscf</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#ixc">ixc</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#kpt">kpt</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#kptnrm">kptnrm</a>, 
+     <a class="wikilink codevar-wikilink" href="/variables/gstate#ngfft">ngfft</a>,<a class="wikilink codevar-wikilink" href="/variables/gstate#occ">occ</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#rprim">rprim</a>,<a class="wikilink codevar-wikilink" href="/variables/dfpt#dfpt_sciss">dfpt_sciss</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#symrel">symrel</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#xred">xred</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#tnons">tnons</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#typat">typat</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#tolwfr">tolwfr</a>,<a class="wikilink codevar-wikilink" href="/variables/basic#wtk">wtk</a>,<a class="wikilink codevar-wikilink" href="/variables/internal#ziontypat">%ziontypat</a>, 
+    as well as information on the pseudopotentials by means of their Kleinman-Bylander energies). 
+    These values are simply a transcription of the input data, or other simple internal parameters.</li>
+</ul>
+<p>Note: the format and content of this first part of the DDBs have to be updated in the future &hellip;</p>
+<p>The second part contains:</p>
+<ul>
+<li>the number of data blocks</li>
+<li>for each data block, the type of the block, its number of elements, and the list of elements.</li>
+</ul>
+<p>The elements of a 2DTE block are described by 4 integers and 2 real numbers.
+The 2 first integers define a first perturbation in the form (idir1,ipert1),
+the two next define a second perturbation in the form (idir2,ipert2). The
+matrix element corresponds to the derivative of the total energy with respect
+to the parameters corresponding to these perturbations. The real numbers are
+the real and imaginary parts of the 2DTE. Sometimes, the code uses spatial
+symmetries, the time-reversal symmetry, or even the permutation of first and
+second perturbations to deduce the value of non-computed matrix elements. This
+behaviour might be improved, as it is sometimes confusing &hellip;</p>
+<p><a id="numerical-quality"></a></p>
+<h2 id="7-numerical-quality-of-the-calculations">7 Numerical quality of the calculations<a class="headerlink" href="#7-numerical-quality-of-the-calculations" title="Permanent link">&para;</a></h2>
+<p>It is possible to get from the RF calculations essentially EXACT derivatives
+of the total energy with respect to perturbations. There is a published
+account of this fact in <a class="wikilink citation-wikilink" data-tippy-content="Adiabatic density-functional perturbation theory" data-toggle="popover" href="/theory/bibliography#gonze1995">[Gonze1995]</a>. An agreement of 8 digits
+or more was obtained in the comparison with finite-difference derivatives of GS data.</p>
+<p>The accuracy of these calculations are thus entirely determined by the input
+parameters the user choose for the RF run, and the preparatory GS runs.</p>
+<p>We will now review the convergence parameters, usually the same as for the GS
+calculations, indicating only the specific features related to RF calculations.</p>
+<p>Input parameters that could influence the accuracy of the calculation are:</p>
+<ul>
+<li><a class="wikilink codevar-wikilink" href="/variables/basic#ecut">ecut</a> (the energy cut-off, that depends strongly on the pseudopotential)</li>
+<li><a class="wikilink codevar-wikilink" href="/variables/basic#ixc">ixc</a> (describing the exchange-correlation functional)</li>
+<li><a class="wikilink codevar-wikilink" href="/variables/basic#nkpt">nkpt</a>(or, more accurately, the Brillouin zone sampling, that can be determined 
+     alternatively by the inputs variables <a class="wikilink codevar-wikilink" href="/variables/basic#ngkpt">ngkpt</a> or <a class="wikilink codevar-wikilink" href="/variables/gstate#kptrlatt">kptrlatt</a>)</li>
+<li>one of the self-consistent convergence tolerance parameters, <a class="wikilink codevar-wikilink" href="/variables/basic#toldfe">toldfe</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#tolvrs">tolvrs</a>, or <a class="wikilink codevar-wikilink" href="/variables/basic#tolwfr">tolwfr</a>.</li>
+</ul>
+<p>The input parameters <a class="wikilink codevar-wikilink" href="/variables/basic#ecut">ecut</a>, <a class="wikilink codevar-wikilink" href="/variables/rlx#ecutsm">ecutsm</a>, <a class="wikilink codevar-wikilink" href="/variables/basic#ixc">ixc</a>, <a class="wikilink codevar-wikilink" href="/variables/dev#intxc">intxc</a>, the set of
+k-wavevectors, as well as the related variables have to be the SAME in the
+ground-state calculations that go before a RF run and this RF run.</p>
+<p>Namely: do not try to use ground-state wavefunction files produced with
+<a class="wikilink codevar-wikilink" href="/variables/basic#ecut">ecut</a>=10Ha for a RF run with <a class="wikilink codevar-wikilink" href="/variables/basic#ecut">ecut</a>=20Ha. In some cases, the code will complain
+and stop, but in other cases, it might simply produce garbage !</p>
+<p>If the value of <a class="wikilink codevar-wikilink" href="/variables/gstate#ngfft">ngfft</a> is input by hand, its value must also be equal in
+the GS and RF cases. ALWAYS use <a class="wikilink codevar-wikilink" href="/variables/gstate#ngfft">ngfft</a> large enough to have boxcut=2 or
+larger, in order to avoid any FFT filter error. In the GS case, boxcut as
+small as 1.5 could be allowed in some cases. It is not allowed with RF
+calculations, because they are more sensitive to that error.</p>
+<p>The convergence tests with respect to <a class="wikilink codevar-wikilink" href="/variables/basic#ecut">ecut</a>, and the k-point grid should be
+done carefully. This was already emphasized in the <a class="wikilink user-guide-wikilink" href="/guide/abinit">abinit help file</a> and is re-
+emphasized here. The user should test the convergence DIRECTLY on the property
+he or she is interested in. For example, if the user wants a phonon frequency
+accurate to 10 cm^-1, he/she could be lead to do a full calculation (GS+RF) of
+phonons at 30Ha, then another full calculation at 35Ha, then another at
+40Ha&hellip; It is an error to rely on tolerance on the total energy (for example
+1mHa/atom) or geometry (accuracy of one part per thousand on the bond lengths)
+to draw &lsquo;a priori&rsquo; conclusions on the convergence of other quantities, and not
+monitor the convergence of these directly. To be clear: if phonon frequencies
+are needed, check the convergence of phonon frequencies !</p>
+<p>The user should note that for bands with very small occupancy in the metallic
+case as well as unoccupied bands for insulators, the ground state run
+preceeding response function runs will not necessarily converge these
+wavefunctions using usual ground-state tests such as <a class="wikilink codevar-wikilink" href="/variables/basic#toldfe">toldfe</a> or (better)
+<a class="wikilink codevar-wikilink" href="/variables/basic#tolvrs">tolvrs</a>. To be sure that inaccuracies are not introduced into the response
+function calculation by poorly converged unoccupied bands, a separate run
+starting from a saved charge density (<a class="wikilink codevar-wikilink" href="/variables/files#prtden">prtden</a>=1 in the self-consistent run)
+and using <a class="wikilink codevar-wikilink" href="/variables/basic#iscf">iscf</a>=-2 and <a class="wikilink codevar-wikilink" href="/variables/basic#tolwfr">tolwfr</a> may be needed.</p>
+                
+                  
+                
+              
+
+<!-- 
+Add dropdown button with toolbar (based on https://bootsnipp.com/snippets/featured/inbox-by-gmail)
+and return to Top button (based on https://codepen.io/rdallaire/pen/apoyx)
+-->
+<div class="md-container">
+  <div class="row">
+    <div id="inbox">
+      <div class="fab btn-group show-on-hover dropup">
+        <div data-toggle="tooltip" data-placement="left" title="Menu" style="margin-left: 42px;">
+          <button id="return-to-top" type="button" class="btn btn-primary btn-io dropdown-toggle" data-toggle="dropdown">
+            <span class="fa-stack fa-2x">
+               <i class="fa fa-circle fa-stack-2x fab-backdrop"></i>
+               <i class="fa fa-chevron-up fa-stack-1x fa-inverse fab-primary"></i>
+               <i class="fa fa-map-signs fa-stack-1x fa-inverse fab-secondary"></i>
+            </span>
+          </button>
+        </div>
+        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+        
+        
+          <li>
+            <a href="https://docs.abinit.org/about/release-notes/" 
+               data-toggle="popover" data-tippy-content="About">
+               <i class="fa fa-info-circle"></i>
+            </a>
+          </li>
+        
+          <li>
+            <a href="https://docs.abinit.org/developers/git_and_gitlab/" 
+               data-toggle="popover" data-tippy-content="Developers">
+               <i class="fa fa-terminal"></i>
+            </a>
+          </li>
+        
+          <li>
+            <a href="https://docs.abinit.org/theory/geometry/" 
+               data-toggle="popover" data-tippy-content="Theory">
+               <i class="fa fa-book"></i>
+            </a>
+          </li>
+        
+          <li>
+            <a href="https://docs.abinit.org/faq/configuration_and_compilation/" 
+               data-toggle="popover" data-tippy-content="FAQ">
+               <i class="fa fa-graduation-cap"></i>
+            </a>
+          </li>
+        
+          <li>
+            <a href="https://docs.abinit.org/tutorial/" 
+               data-toggle="popover" data-tippy-content="Tutorials">
+               <i class="fa fa-file-text-o"></i>
+            </a>
+          </li>
+        
+          <li>
+            <a href="https://docs.abinit.org/variables/" 
+               data-toggle="popover" data-tippy-content="Variables">
+               <i class="fa fa-question"></i>
+            </a>
+          </li>
+        
+          <li>
+            <a href="https://docs.abinit.org/topics/features/" 
+               data-toggle="popover" data-tippy-content="Topics">
+               <i class="fa fa-user-circle-o"></i>
+            </a>
+          </li>
+        
+          <li>
+            <a href="https://docs.abinit.org/" 
+               data-toggle="popover" data-tippy-content="User Guides">
+               <i class="fa "></i>
+            </a>
+          </li>
+        
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+              
+                
+
+
+              
+            </article>
+          </div>
+        </div>
+      </main>
+      
+        
+<footer class="md-footer">
+  
+    <nav class="md-footer__inner md-grid" aria-label="Footer">
+      
+        <a href="../optic/" class="md-footer__link md-footer__link--prev" rel="prev">
+          <div class="md-footer__button md-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12z"/></svg>
+          </div>
+          <div class="md-footer__title">
+            <div class="md-ellipsis">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              Optic
+            </div>
+          </div>
+        </a>
+      
+      
+        <a href="../spacegroup/" class="md-footer__link md-footer__link--next" rel="next">
+          <div class="md-footer__title">
+            <div class="md-ellipsis">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              Spacegroup
+            </div>
+          </div>
+          <div class="md-footer__button md-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11H4z"/></svg>
+          </div>
+        </a>
+      
+    </nav>
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-footer-copyright">
+        
+            <center>Abinit version 9.8.3</center>
+        
+        
+          <div class="md-footer-copyright__highlight">
+            Copyright &copy; 2020-2021 The Abinit Group
+            
+            (XG, DCA)
+            
+          </div>
+        
+        Made with
+        <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+          Material for MkDocs
+        </a>
+        
+      </div>
+      
+  <div class="md-footer-social">
+    
+      
+      
+        
+        
+      
+      <a href="https://github.com/abinit/abinit" target="_blank" rel="noopener" title="github.com" class="md-footer-social__link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
+      </a>
+    
+      
+      
+        
+        
+      
+      <a href="https://www.youtube.com/watch?v=gcbfb_Mteo4" target="_blank" rel="noopener" title="www.youtube.com" class="md-footer-social__link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg>
+      </a>
+    
+      
+      
+        
+        
+      
+      <a href="http://www.facebook.com/abinit.org" target="_blank" rel="noopener" title="www.facebook.com" class="md-footer-social__link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245V327.69h-63V256h63v-54.64c0-62.15 37-96.48 93.67-96.48 27.14 0 55.52 4.84 55.52 4.84v61h-31.28c-30.8 0-40.41 19.12-40.41 38.73V256h68.78l-11 71.69h-57.78V501C413.31 482.38 504 379.78 504 256z"/></svg>
+      </a>
+    
+      
+      
+        
+        
+      
+      <a href="https://twitter.com/hashtag/abinit" target="_blank" rel="noopener" title="twitter.com" class="md-footer-social__link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z"/></svg>
+      </a>
+    
+  </div>
+
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "header.autohide"], "translations": {"clipboard.copy": "Copy to clipboard", "clipboard.copied": "Copied to clipboard", "search.config.lang": "en", "search.config.pipeline": "trimmer, stopWordFilter", "search.config.separator": "[\\s\\-]+", "search.placeholder": "Search", "search.result.placeholder": "Type to start searching", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.term.missing": "Missing"}, "search": "../../assets/javascripts/workers/search.fb4a9340.min.js", "version": "9.8.3"}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a1c7c35e.min.js"></script>
+      
+        <script src="../../extra_javascript/abidocs.js"></script>
+      
+    
+  </body>
+</html>
